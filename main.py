@@ -40,20 +40,19 @@ def say_it(say_language, say_word):
     run(["/usr/bin/say","-v",VOICES[say_language],say_word])
 
 canvas_image = card_canvas.create_image(400, 263, image=card_front)
-language = card_canvas.create_text(400, 150, text="Français", font=("Ariel", 40, "italic"), fill="black")
-card_word = card_canvas.create_text(400, 263, text=word["French"], font=("Ariel", 60, "bold"), fill="black")
+language = card_canvas.create_text(400, 150, text="", font=("Ariel", 40, "italic"), fill="black")
+card_word = card_canvas.create_text(400, 263, text="", font=("Ariel", 60, "bold"), fill="black")
 card_canvas.grid(column=0, row=0, columnspan=2)
-say_it("French", word["French"])
 
 def next_word():
     global words
     global word
     if len(words) > 0:
-        word = words.pop()
         card_canvas.itemconfig(canvas_image, image=card_front)
         card_canvas.itemconfig(language, text="French")
         card_canvas.itemconfig(card_word, text=word["French"])
         say_it("French",word["French"])
+        window.after(3000, wrong_word)
 
 def wrong_word():
     global word
@@ -64,11 +63,12 @@ def wrong_word():
     say_it("English",word["English"])
     unknown_words.append(word)
     print(unknown_words)
-    window.after(5000, next_word)
+    word = words.pop()
+    window.after(1000, next_word)
 
 right_button = Button(
     text="right",
-    bg=BACKGROUND_COLOR,          # this works
+    bg=BACKGROUND_COLOR,
     activebackground=BACKGROUND_COLOR,
     bd=0,
     relief="flat",
@@ -80,7 +80,7 @@ right_button.grid(column=1, row=1)
 
 wrong_button = Button(
     text="wrong",
-    bg=BACKGROUND_COLOR,          # this works
+    bg=BACKGROUND_COLOR,
     activebackground=BACKGROUND_COLOR,
     bd=0,
     relief="flat",
@@ -90,4 +90,5 @@ wrong_button = Button(
 )
 wrong_button.grid(column=0, row=1)
 
+next_word()
 window.mainloop()

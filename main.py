@@ -5,7 +5,7 @@ from subprocess import run
 
 BACKGROUND_COLOR = "#B1DDC6"
 VOICES = {
-    "French": "Aubrey",
+    "French": "Audrey (Premium)",
     "English": "Matilda (Premium)"
 }
 word_data = pd.read_csv("data/french_words.csv")
@@ -46,8 +46,10 @@ card_canvas.grid(column=0, row=0, columnspan=2)
 say_it("French", word["French"])
 
 def next_word():
+    global words
     global word
     if len(words) > 0:
+        word = words.pop()
         card_canvas.itemconfig(canvas_image, image=card_front)
         card_canvas.itemconfig(language, text="French")
         card_canvas.itemconfig(card_word, text=word["French"])
@@ -55,13 +57,14 @@ def next_word():
 
 def wrong_word():
     global word
-    global words
+    global unknown_words
     card_canvas.itemconfig(canvas_image, image=card_back)
     card_canvas.itemconfig(language, text="English")
     card_canvas.itemconfig(card_word, text=word["English"])
     say_it("English",word["English"])
     unknown_words.append(word)
-    window.after(5000, lambda: print(unknown_words))
+    print(unknown_words)
+    window.after(5000, next_word)
 
 right_button = Button(
     text="right",

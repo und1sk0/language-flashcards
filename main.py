@@ -47,12 +47,13 @@ card_canvas.grid(column=0, row=0, columnspan=2)
 def next_word():
     global words
     global word
+    global next_word_wait
     if len(words) > 0:
         card_canvas.itemconfig(canvas_image, image=card_front)
         card_canvas.itemconfig(language, text="French")
         card_canvas.itemconfig(card_word, text=word["French"])
         say_it("French",word["French"])
-        window.after(3000, wrong_word)
+        next_word_wait = window.after(3000, wrong_word)
 
 def wrong_word():
     global word
@@ -66,6 +67,19 @@ def wrong_word():
     word = words.pop()
     window.after(1000, next_word)
 
+def on_click_wrong():
+    global next_word_wait
+    window.after_cancel(next_word_wait)
+    wrong_word()
+
+def on_click_right():
+    global next_word_wait
+    global words
+    global word
+    window.after_cancel(next_word_wait)
+    word = words.pop()
+    next_word()
+
 right_button = Button(
     text="right",
     bg=BACKGROUND_COLOR,
@@ -74,7 +88,7 @@ right_button = Button(
     relief="flat",
     image=right_img,
     highlightthickness=0,
-    command=next_word
+    command=on_click_right
 )
 right_button.grid(column=1, row=1)
 
@@ -86,7 +100,7 @@ wrong_button = Button(
     relief="flat",
     image=wrong_img,
     highlightthickness=0,
-    command=wrong_word
+    command=on_click_wrong
 )
 wrong_button.grid(column=0, row=1)
 

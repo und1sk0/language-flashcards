@@ -8,11 +8,17 @@ VOICES = {
     "French": "Audrey (Premium)",
     "English": "Matilda (Premium)"
 }
-word_data = pd.read_csv("data/french_words.csv")
+WORDS_CSV = "data/french_words.csv"
+SAVED_WORDS_CSV = "data/words_to_learn.csv"
+
+try:
+    word_data = pd.read_csv(SAVED_WORDS_CSV)
+except FileNotFoundError:
+    word_data = pd.read_csv(WORDS_CSV)
 words = word_data.to_dict(orient="records")
+to_learn = pd.DataFrame(columns=["French", "English"])
 shuffle(words)
 word = words.pop()
-unknown_words = []
 
 window = Tk()
 window.title("flashy")
@@ -36,6 +42,12 @@ card_canvas = Canvas(
     highlightthickness=0,
 )
 
+def add_to_unknown(entry: dict):
+    global to_learn
+    to_learn = pd.concat([to_learn, pd.DataFrame([entry])], ignore_index=True)
+    to_learn.to_csv(SAVED_WORDS_CSV, index=False)
+    print(f"Added {entry}")
+
 def say_it(say_language, say_word):
     run(["/usr/bin/say","-v",VOICES[say_language],say_word])
 
@@ -57,15 +69,15 @@ def next_word():
 
 def wrong_word():
     global word
-    global unknown_words
+    global next_word_wait
+    window.after_cancel(next_word_wait)
     card_canvas.itemconfig(canvas_image, image=card_back)
     card_canvas.itemconfig(language, text="English")
     card_canvas.itemconfig(card_word, text=word["English"])
     say_it("English",word["English"])
-    unknown_words.append(word)
-    print(unknown_words)
+    add_to_unknown(word)
     word = words.pop()
-    window.after(1000, next_word)
+    window.after(2000, next_word)
 
 def on_click_wrong():
     global next_word_wait
@@ -103,6 +115,6 @@ wrong_button = Button(
     command=on_click_wrong
 )
 wrong_button.grid(column=0, row=1)
+next_word_wait = window.after(1, next_word)
 
-next_word()
 window.mainloop()

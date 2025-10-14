@@ -1,15 +1,15 @@
-from tkinter import *
-import pandas as pd
-from random import shuffle
+from random import shuffle, choice
 from subprocess import run
+from tkinter import Tk, PhotoImage, Canvas, Button
+from voices import Voices
+import pandas as pd
 
 BACKGROUND_COLOR = "#B1DDC6"
-VOICES = {
-    "French": "Audrey (Premium)",
-    "English": "Matilda (Premium)"
-}
 WORDS_CSV = "data/french_words.csv"
 SAVED_WORDS_CSV = "data/words_to_learn.csv"
+voicelist = Voices.list()
+voices = { "French": voicelist["fr_FR"] + voicelist["fr_CA"], "English": voicelist["en_US"] + voicelist["en_AU"]}
+print(voices)
 
 try:
     word_data = pd.read_csv(SAVED_WORDS_CSV)
@@ -49,7 +49,10 @@ def add_to_unknown(entry: dict):
     print(f"Added {entry}")
 
 def say_it(say_language, say_word):
-    run(["/usr/bin/say","-v",VOICES[say_language],say_word])
+    global voices
+    local_voice = choice(voices[say_language])
+    print(f'{say_language}, {local_voice}')
+    run(["/usr/bin/say", "-v", f"{local_voice}", say_word])
 
 canvas_image = card_canvas.create_image(400, 263, image=card_front)
 language = card_canvas.create_text(400, 150, text="", font=("Ariel", 40, "italic"), fill="black")

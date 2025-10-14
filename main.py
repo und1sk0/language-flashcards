@@ -52,7 +52,7 @@ def say_it(say_language, say_word):
     global voices
     local_voice = choice(voices[say_language])
     print(f'{say_language}, {local_voice}')
-    run(["/usr/bin/say","-v",f"{local_voice}",say_word])
+    run(["/usr/bin/say", "-v", f"{local_voice}", say_word])
 
 canvas_image = card_canvas.create_image(400, 263, image=card_front)
 language = card_canvas.create_text(400, 150, text="", font=("Ariel", 40, "italic"), fill="black")

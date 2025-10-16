@@ -5,10 +5,15 @@ from voices import Voices
 import pandas as pd
 
 BACKGROUND_COLOR = "#B1DDC6"
-WORDS_CSV = "data/french_words.csv"
+WORDS_CSV = "data/spanish_words.csv"
 SAVED_WORDS_CSV = "data/words_to_learn.csv"
-voicelist = Voices.list()
-voices = { "French": voicelist["fr_FR"] + voicelist["fr_CA"], "English": voicelist["en_US"] + voicelist["en_AU"]}
+voicelist = Voices.list()  # returns {"en": [...], "es": [...], ...}
+
+voices = {
+    "Spanish": voicelist.get("es", []),
+    "English": voicelist.get("en", []),
+}
+
 print(voices)
 
 try:
@@ -16,7 +21,7 @@ try:
 except FileNotFoundError:
     word_data = pd.read_csv(WORDS_CSV)
 words = word_data.to_dict(orient="records")
-to_learn = pd.DataFrame(columns=["French", "English"])
+to_learn = pd.DataFrame(columns=["Spanish", "English"])
 shuffle(words)
 word = words.pop()
 
@@ -49,10 +54,10 @@ def add_to_unknown(entry: dict):
     print(f"Added {entry}")
 
 def say_it(say_language, say_word):
-    global voices
     local_voice = choice(voices[say_language])
+    voice_name = local_voice["voice"]  # use the full name for `say`
     print(f'{say_language}, {local_voice}')
-    run(["/usr/bin/say", "-v", f"{local_voice}", say_word])
+    run(["/usr/bin/say", "-v", voice_name, say_word])
 
 canvas_image = card_canvas.create_image(400, 263, image=card_front)
 language = card_canvas.create_text(400, 150, text="", font=("Ariel", 40, "italic"), fill="black")
@@ -65,10 +70,13 @@ def next_word():
     global next_word_wait
     if len(words) > 0:
         card_canvas.itemconfig(canvas_image, image=card_front)
-        card_canvas.itemconfig(language, text="French")
-        card_canvas.itemconfig(card_word, text=word["French"])
-        say_it("French",word["French"])
+        card_canvas.itemconfig(language, text="Spanish")
+        card_canvas.itemconfig(card_word, text=word["Spanish"])
+        say_it("Spanish",word["Spanish"])
         next_word_wait = window.after(3000, wrong_word)
+    else:
+        pass
+        # catch when we run out of words
 
 def wrong_word():
     global word

@@ -23,7 +23,22 @@ parser.add_argument(
     default=False,
     help="Do not save unknown words."
 )
+parser.add_argument(
+    "-i", "--interval",
+    required=False,
+    default=3,
+    help="Flashcard wait time in seconds."
+)
+parser.add_argument(
+    "-r", "--rate",
+    required=False,
+    default=175,
+    help="Words per minute speed."
+)
 args = parser.parse_args()
+
+interval = int(args.interval) * 1000
+rate = int(args.rate)
 
 try:
     CANON_NAME, LOCALE = Voices.resolve(args.lang)  # e.g., ("German","de")
@@ -102,7 +117,7 @@ def say_with_pool(text: str, pool):
     voice = choice(pool)
     voice_name = voice.get("say") or voice.get("name")
     try:
-        Popen(["/usr/bin/say", "-v", str(voice_name), str(text)])
+        Popen(["/usr/bin/say", "-r", str(args.rate), "-v", str(voice_name), str(text)])
     except FileNotFoundError:
         # Not macOS or 'say' missing; silently skip audio.
         pass
@@ -134,8 +149,9 @@ def get_next_from_pool():
     return words.pop() if words else None
 
 def next_word():
+    global args
     show_front()
-    return window.after(3000, flip_wrong)
+    return window.after(interval, flip_wrong)
 
 def flip_wrong():
     global current, next_timer

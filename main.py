@@ -105,11 +105,11 @@ canvas_lang_text = card_canvas.create_text(400, 150, text="", font=("Ariel", 40,
 canvas_word_text = card_canvas.create_text(400, 263, text="", font=("Ariel", 60, "bold"), fill="black")
 card_canvas.grid(column=0, row=0, columnspan=2)
 
-def add_to_unknown(entry: dict):
-    global to_learn
-    to_learn = pd.concat([to_learn, pd.DataFrame([entry])], ignore_index=True)
-    to_learn.to_csv(saved_csv, index=False)
-    print(f"Added {entry}")
+# def add_to_unknown(entry: dict):
+#     global to_learn
+#     to_learn = pd.concat([to_learn, pd.DataFrame([entry])], ignore_index=True)
+#     to_learn.to_csv(saved_csv, index=False)
+#     print(f"Added {entry}")
 
 def say_with_pool(text: str, pool):
     if not pool:
@@ -157,8 +157,8 @@ def flip_wrong():
     global current, next_timer
     global args
     show_back()
-    if not args.no_save:
-        add_to_unknown(current)
+    # if not args.no_save:
+    #     add_to_unknown(current)
     nxt = get_next_from_pool()
     if nxt is None:
         done()

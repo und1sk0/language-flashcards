@@ -5,6 +5,7 @@
 import re
 import subprocess
 from collections import defaultdict
+from functools import lru_cache
 from typing import Dict, List, Tuple
 
 
@@ -82,6 +83,7 @@ class Voices:
         return cls.list().get(locale, [])
 
     @classmethod
+    @lru_cache(maxsize=1)
     def list(cls, installed_only: bool = True, tiers=("Enhanced", "Premium")) -> Dict[str, List[dict]]:
         """
         Return dict[str, list[dict]] like:
